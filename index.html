@@ -20,7 +20,8 @@
     [contenteditable="true"]{border-radius:5px;outline:none;transition:.15s}[contenteditable="true"]:hover{background:#fff6dd}[contenteditable="true"]:focus{background:#fff1c9;box-shadow:0 0 0 3px #fff1c9}.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
     .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.checklist{list-style:none;margin:0;padding:0}.checklist li{display:grid;grid-template-columns:24px 1fr 28px;gap:9px;padding:9px 0;border-top:1px dashed var(--line)}.checklist li:first-child{border-top:0}.checklist input{width:18px;height:18px;accent-color:var(--red);margin-top:3px}.checklist li:has(input:checked) .label{text-decoration:line-through;color:#98a09d}
     .links a{color:var(--blue);text-decoration:none;border-bottom:1px solid #a8bcc8}.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:34px}
-    @media(max-width:720px){.hero{padding-top:38px;padding-bottom:38px}.day{grid-template-columns:1fr;gap:10px}.date{position:static;display:flex;align-items:baseline;gap:12px}.date .num{font-size:46px}.date h2{margin:0}.grid{grid-template-columns:1fr}.status{width:100%;margin:0}.item{grid-template-columns:54px 1fr 25px}.card{padding:18px}}
+    .resource-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.resource{display:block;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink)!important;text-decoration:none!important;background:#fffaf3}.resource:hover{border-color:#c8b7a5;transform:translateY(-1px)}.resource b{display:block;color:var(--blue);margin-bottom:2px}.resource small{display:block;color:var(--muted);line-height:1.5}.verify{margin:12px 0 0;color:#805b10;background:#fff8e7;border-radius:10px;padding:10px 12px;font-size:13px}
+    @media(max-width:720px){.hero{padding-top:38px;padding-bottom:38px}.day{grid-template-columns:1fr;gap:10px}.date{position:static;display:flex;align-items:baseline;gap:12px}.date .num{font-size:46px}.date h2{margin:0}.grid,.resource-grid{grid-template-columns:1fr}.status{width:100%;margin:0}.item{grid-template-columns:54px 1fr 25px}.card{padding:18px}}
     @media print{body{background:#fff}.hero{padding:24px;color:#111;background:#fff;border-bottom:2px solid #111}.hero:after,.toolbar,.add,.del,.hint{display:none!important}main{margin:15px auto;padding:0}.day{break-inside:avoid}.card{box-shadow:none}.date{position:static}}
   </style>
 </head>
@@ -105,6 +106,22 @@
       <a href="https://hotels.ctrip.com/hotels/40363600.html" target="_blank">酒店地址</a>　
       <a href="https://www.amap.com/place/B0L6NM9DOU" target="_blank">小河沿早市地图</a>
     </div></article>
+
+    <article class="card links" id="liveInfo"><h3>出发前实时信息</h3>
+      <div class="resource-grid">
+        <a class="resource" href="https://weibo.com/7890734611/PAic9ptvG" target="_blank" rel="noopener"><b>🎸 音乐节官宣动态</b><small>三车间·沈阳工业摇滚音乐节阵容与后续公告入口</small></a>
+        <a class="resource" href="https://sy.bendibao.com/xiuxian/202662/86251.shtm" target="_blank" rel="noopener"><b>🎫 演出与交通汇总</b><small>8月1—2日、场地、阵容、购票渠道与曹仲站接驳信息</small></a>
+        <a class="resource" href="https://www.symtc.com/" target="_blank" rel="noopener"><b>🚇 沈阳地铁官网</b><small>运营公告、线路信息；服务热线 024-96200</small></a>
+        <a class="resource" href="https://s.weibo.com/weibo?q=%E6%B2%88%E9%98%B3%E5%9C%B0%E9%93%81%E8%BF%90%E8%90%A5" target="_blank" rel="noopener"><b>📣 地铁实时运营公告</b><small>查看“沈阳地铁运营”最新微博，重点确认9号线是否延时</small></a>
+        <a class="resource" href="https://www.weather.com.cn/weather1dn/101070101.shtml" target="_blank" rel="noopener"><b>🌦 沈阳逐小时天气</b><small>中国天气网：气温、降雨概率、风力与逐小时预报</small></a>
+        <a class="resource" href="https://ln.weather.com.cn/" target="_blank" rel="noopener"><b>⚠️ 辽宁气象预警</b><small>雷电、暴雨、大风和高温预警，出发当天再看一次</small></a>
+        <a class="resource" href="https://www.amap.com/place/B0L6NM9DOU" target="_blank" rel="noopener"><b>📍 小河沿早市地图</b><small>万泉街3号；早晨打车导航用</small></a>
+        <a class="resource" href="https://www.amap.com/search?query=%E6%B2%88%E9%98%B3%E5%92%8C%E5%B9%B3%E6%9D%AF%E4%B8%96%E7%95%8C%E8%B6%B3%E7%90%83%E5%85%AC%E5%9B%AD" target="_blank" rel="noopener"><b>🗺 音乐节场地地图</b><small>和平杯世界足球公园；下车点以当天交通管制为准</small></a>
+        <a class="resource" href="https://www.12306.cn/index/" target="_blank" rel="noopener"><b>🚆 铁路12306</b><small>复核 K341、G148、检票口及临时调整</small></a>
+        <a class="resource" href="https://hotels.ctrip.com/hotels/40363600.html" target="_blank" rel="noopener"><b>🏨 酒店信息</b><small>地址、电话与订单入口；提前联系确认上午入住</small></a>
+      </div>
+      <p class="verify"><b>当天核对顺序：</b>上午看天气和预警；12点出发前看主办方公告；散场前看沈阳地铁运营。地铁延时尚未官宣，不能按去年安排默认有延时。</p>
+    </article>
     <p class="footer">最后更新：2026-07-21 · 黄色高亮文字可直接编辑；修改会实时同步给打开此链接的旅伴。</p>
   </main>
   <script type="module">
@@ -115,6 +132,7 @@
     const plan=document.querySelector('#plan'), status=document.querySelector('#status');
     const heroTitle=document.querySelector('.hero h1'), heroSubtitle=document.querySelector('.hero p'), eyebrow=document.querySelector('.eyebrow');
     const defaults={planHtml:plan.innerHTML,title:heroTitle.innerHTML,subtitle:heroSubtitle.innerHTML,eyebrow:eyebrow.innerHTML,checked:[]};
+    const liveInfoDefault=document.querySelector('#liveInfo').outerHTML;
     const clientId=sessionStorage.getItem('trip-client-id')||crypto.randomUUID();
     sessionStorage.setItem('trip-client-id',clientId);
     let timer, applyingRemote=false, onlineCount=1, lastSaved='';
@@ -132,6 +150,12 @@
       [...plan.querySelectorAll('input[type="checkbox"]')].forEach((box,i)=>box.checked=Boolean(content.checked?.[i]));
       applyingRemote=false;
     }
+    function ensureLiveInfo(){
+      if(plan.querySelector('#liveInfo'))return false;
+      const footer=plan.querySelector('.footer');
+      footer.insertAdjacentHTML('beforebegin',liveInfoDefault);
+      return true;
+    }
     function showStatus(message){status.textContent=message||`✓ 云端已保存 ${lastSaved} · ${onlineCount}人在线`;}
     async function save(){
       if(applyingRemote)return;
@@ -145,7 +169,7 @@
     function scheduleSave(){clearTimeout(timer);timer=setTimeout(save,700)}
 
     const {data:row,error:loadError}=await supabase.from('trip_documents').select('content').eq('id',docId).single();
-    if(!loadError&&row?.content?.planHtml){applyContent(row.content)}
+    if(!loadError&&row?.content?.planHtml){applyContent(row.content);if(ensureLiveInfo())await save()}
     else if(!loadError){await save()}
     else {const local=localStorage.getItem(localKey);if(local){try{applyContent(JSON.parse(local))}catch{}}showStatus('云端暂时断开，修改将保存在本机')}
 
