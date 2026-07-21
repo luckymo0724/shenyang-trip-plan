@@ -33,7 +33,7 @@
   <nav class="toolbar"><div class="toolbar-inner">
     <button class="primary" id="editTip">✎ 直接点文字编辑</button>
     <button id="addNote">＋ 添加备注</button><button id="print">打印 / 导出 PDF</button><button id="reset">恢复默认</button>
-    <span class="status" id="status">修改会自动保存在本机</span>
+    <span class="status" id="status">正在连接云端协作…</span>
   </div></nav>
   <main id="plan">
     <section class="notice"><strong>最需要确认：</strong><span contenteditable="true">8月1日上午能否提前入住。若酒店不能保证，考虑钟点房方案。</span></section>
@@ -105,24 +105,69 @@
       <a href="https://hotels.ctrip.com/hotels/40363600.html" target="_blank">酒店地址</a>　
       <a href="https://www.amap.com/place/B0L6NM9DOU" target="_blank">小河沿早市地图</a>
     </div></article>
-    <p class="footer">最后更新：2026-07-20 · 所有黄色高亮文字均可直接编辑，数据只保存在当前浏览器。</p>
+    <p class="footer">最后更新：2026-07-21 · 黄色高亮文字可直接编辑；修改会实时同步给打开此链接的旅伴。</p>
   </main>
-  <script>
-    const key='shenyang-trip-plan-v1', plan=document.querySelector('#plan'), status=document.querySelector('#status');
-    const defaults=plan.innerHTML;
-    function save(){localStorage.setItem(key,plan.innerHTML);status.textContent='✓ 已自动保存 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
-    const saved=localStorage.getItem(key); if(saved) plan.innerHTML=saved;
-    let timer; plan.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(save,250)});
-    plan.addEventListener('change',save);
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const supabase=createClient('https://laeujatgnyjbaozuexsd.supabase.co','sb_publishable_J-NjkJ7CAe32rxCLB_wnhg_kr8FW5MM');
+    const docId='shenyang-2026', localKey='shenyang-trip-plan-v1';
+    const plan=document.querySelector('#plan'), status=document.querySelector('#status');
+    const heroTitle=document.querySelector('.hero h1'), heroSubtitle=document.querySelector('.hero p'), eyebrow=document.querySelector('.eyebrow');
+    const defaults={planHtml:plan.innerHTML,title:heroTitle.innerHTML,subtitle:heroSubtitle.innerHTML,eyebrow:eyebrow.innerHTML,checked:[]};
+    const clientId=sessionStorage.getItem('trip-client-id')||crypto.randomUUID();
+    sessionStorage.setItem('trip-client-id',clientId);
+    let timer, applyingRemote=false, onlineCount=1, lastSaved='';
+
+    function snapshot(){
+      return {planHtml:plan.innerHTML,title:heroTitle.innerHTML,subtitle:heroSubtitle.innerHTML,eyebrow:eyebrow.innerHTML,checked:[...plan.querySelectorAll('input[type="checkbox"]')].map(box=>box.checked)};
+    }
+    function applyContent(content){
+      if(!content||!content.planHtml)return;
+      applyingRemote=true;
+      plan.innerHTML=content.planHtml;
+      heroTitle.innerHTML=content.title||defaults.title;
+      heroSubtitle.innerHTML=content.subtitle||defaults.subtitle;
+      eyebrow.innerHTML=content.eyebrow||defaults.eyebrow;
+      [...plan.querySelectorAll('input[type="checkbox"]')].forEach((box,i)=>box.checked=Boolean(content.checked?.[i]));
+      applyingRemote=false;
+    }
+    function showStatus(message){status.textContent=message||`✓ 云端已保存 ${lastSaved} · ${onlineCount}人在线`;}
+    async function save(){
+      if(applyingRemote)return;
+      showStatus('正在保存到云端…');
+      const {error}=await supabase.from('trip_documents').update({content:snapshot(),updated_at:new Date().toISOString(),updated_by:clientId}).eq('id',docId);
+      if(error){localStorage.setItem(localKey,JSON.stringify(snapshot()));showStatus('云端暂时断开，已保存在本机');return;}
+      localStorage.removeItem(localKey);
+      lastSaved=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+      showStatus();
+    }
+    function scheduleSave(){clearTimeout(timer);timer=setTimeout(save,700)}
+
+    const {data:row,error:loadError}=await supabase.from('trip_documents').select('content').eq('id',docId).single();
+    if(!loadError&&row?.content?.planHtml){applyContent(row.content)}
+    else if(!loadError){await save()}
+    else {const local=localStorage.getItem(localKey);if(local){try{applyContent(JSON.parse(local))}catch{}}showStatus('云端暂时断开，修改将保存在本机')}
+
+    const channel=supabase.channel('trip-live-'+docId,{config:{presence:{key:clientId}}})
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'trip_documents',filter:`id=eq.${docId}`},payload=>{
+        if(payload.new.updated_by!==clientId){applyContent(payload.new.content);lastSaved='刚刚';showStatus('↻ 已同步旅伴修改 · '+onlineCount+'人在线')}
+      })
+      .on('presence',{event:'sync'},()=>{onlineCount=Math.max(1,Object.keys(channel.presenceState()).length);showStatus()})
+      .subscribe(async state=>{if(state==='SUBSCRIBED')await channel.track({online_at:new Date().toISOString()})});
+
+    plan.addEventListener('input',scheduleSave);
+    plan.addEventListener('change',scheduleSave);
+    document.querySelector('.hero').addEventListener('input',scheduleSave);
     plan.addEventListener('click',e=>{
-      if(e.target.matches('.del')){const row=e.target.closest('.item,li,.notice');if(row&&confirm('删除这一项？')){row.remove();save()}}
-      if(e.target.matches('.editable-list .add')){e.target.insertAdjacentHTML('beforebegin','<div class="item"><span class="time" contenteditable="true">时间</span><div class="text" contenteditable="true">点击填写行程内容</div><button class="del">×</button></div>');save()}
-      if(e.target.dataset.checklist){document.querySelector('#'+e.target.dataset.checklist).insertAdjacentHTML('beforeend','<li><input type="checkbox"><span class="label" contenteditable="true">点击填写清单项目</span><button class="del">×</button></li>');save()}
+      if(e.target.matches('.del')){const row=e.target.closest('.item,li,.notice');if(row&&confirm('删除这一项？')){row.remove();scheduleSave()}}
+      if(e.target.matches('.editable-list .add')){e.target.insertAdjacentHTML('beforebegin','<div class="item"><span class="time" contenteditable="true">时间</span><div class="text" contenteditable="true">点击填写行程内容</div><button class="del">×</button></div>');scheduleSave()}
+      if(e.target.dataset.checklist){document.querySelector('#'+e.target.dataset.checklist).insertAdjacentHTML('beforeend','<li><input type="checkbox"><span class="label" contenteditable="true">点击填写清单项目</span><button class="del">×</button></li>');scheduleSave()}
     });
-    document.querySelector('#addNote').onclick=()=>{plan.insertAdjacentHTML('beforeend','<section class="notice"><strong contenteditable="true">自定义备注：</strong><span contenteditable="true">点击这里填写内容</span><button class="del" style="float:right">×</button></section>');save();plan.querySelectorAll('[contenteditable]').item(plan.querySelectorAll('[contenteditable]').length-1).focus()};
+    document.querySelector('#addNote').onclick=()=>{plan.insertAdjacentHTML('beforeend','<section class="notice"><strong contenteditable="true">自定义备注：</strong><span contenteditable="true">点击这里填写内容</span><button class="del" style="float:right">×</button></section>');scheduleSave();plan.querySelectorAll('[contenteditable]').item(plan.querySelectorAll('[contenteditable]').length-1).focus()};
     document.querySelector('#print').onclick=()=>window.print();
     document.querySelector('#editTip').onclick=()=>{const first=plan.querySelector('[contenteditable]');first.focus();first.scrollIntoView({behavior:'smooth',block:'center'})};
-    document.querySelector('#reset').onclick=()=>{if(confirm('确定恢复初始版本？你做过的修改和勾选记录会被清除。')){plan.innerHTML=defaults;localStorage.removeItem(key);status.textContent='已恢复初始版本'}};
+    document.querySelector('#reset').onclick=()=>{if(confirm('确定恢复初始版本？所有旅伴都会看到恢复后的内容。')){applyContent(defaults);scheduleSave();status.textContent='正在恢复初始版本…'}};
   </script>
 </body>
 </html>
